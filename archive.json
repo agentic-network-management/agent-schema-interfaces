@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-26T07:41:45.098560+00:00",
+  "timestamp": "2026-11-29T06:40:25.374207+00:00",
   "repo": "agentic-network-management/agent-schema-interfaces",
   "labels": [
     {
@@ -55,5 +55,86 @@
     }
   ],
   "issues": [],
-  "pulls": []
+  "pulls": [
+    {
+      "number": 1,
+      "id": "PR_kwDOVSbp7M8AAAABSDUEyw",
+      "title": "Add validation script and CI for schemas, test vectors and examples",
+      "url": "https://github.com/agentic-network-management/agent-schema-interfaces/pull/1",
+      "state": "OPEN",
+      "author": "gokunguru",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "This adds a validation script and a CI workflow for the repo's machine-readable artifacts, as discussed with Scott by email.\n\nWhat tools/validate_examples.py checks\n\nschemas/skill-interface-v1.json is a valid JSON Schema 2020-12 document and matches the schema appendix of the draft\nformat: \"date-time\" is evaluated as an assertion (Section 6.4)\nthe JCS and digest test vectors in examples/schema-digest-test-vectors.json, plus a new interface digest vector in examples/interface-digest-test-vectors.json\nexamples/skill-interface-example.json and the describe_skill result in Appendix B: valid against the Skill Interface Schema, every inline schema is valid 2020-12 with no external reference and a matching digest, supporting record kinds are unique and differ from skill_id, and the Appendix B interface_digest (sha256:4dedea3f\u2026) recomputes correctly\nthe Appendix B invocation and completed task: the invocation carries the advertised skill_version and interface_digest, arguments, output and the supporting record are valid against their schemas, and supporting_record_refs resolve to returned records\nnegative cases from Appendix B: input without unit, an undeclared output result, a record without observed_at, and a non RFC 3339 observed_at are all rejected\n\nCI: .github/workflows/validate.yml runs the script on every push and pull request (pip install -r tools/requirements.txt, then python3 tools/validate_examples.py).\n\nRebased on 9be59ba; all checks pass locally. Happy to adjust the layout or naming to fit the repo.@\n",
+      "createdAt": "2026-11-26T08:15:27Z",
+      "updatedAt": "2026-11-29T01:10:02Z",
+      "baseRepository": "agentic-network-management/agent-schema-interfaces",
+      "baseRefName": "main",
+      "baseRefOid": "9be59ba813617085b5164ad3d953c6bec4e48b10",
+      "headRepository": "gokunguru/agent-schema-interfaces",
+      "headRefName": "add-validation",
+      "headRefOid": "7689344b8593a61906b59fa931da82438c39ff83",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOVSbp7M8AAAABa6LwEQ",
+          "commit": {
+            "abbreviatedOid": "7689344"
+          },
+          "author": "scotthuang21",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-11-29T00:54:35Z",
+          "updatedAt": "2026-11-29T00:54:35Z",
+          "comments": [
+            {
+              "originalPosition": 217,
+              "body": "Could we also verify the Agent Card's advertised pin here? The validator checks the describe_skill response and invocation, but a wrong digest in the advertisement would still pass.",
+              "createdAt": "2026-11-29T00:54:35Z",
+              "updatedAt": "2026-11-29T00:54:35Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOVSbp7M8AAAABa6NP7Q",
+          "commit": {
+            "abbreviatedOid": "7689344"
+          },
+          "author": "scotthuang21",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-11-29T01:03:31Z",
+          "updatedAt": "2026-11-29T01:03:32Z",
+          "comments": [
+            {
+              "originalPosition": 118,
+              "body": "The current check accepts fragment references such as #/$defs/missing without checking that the target exists. Please verify that $ref resolves within the inline schema, including bundled resources, with external retrieval disabled.",
+              "createdAt": "2026-11-29T01:03:32Z",
+              "updatedAt": "2026-11-29T01:03:32Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOVSbp7M8AAAABa6Oahg",
+          "commit": {
+            "abbreviatedOid": "7689344"
+          },
+          "author": "scotthuang21",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "CHANGES_REQUESTED",
+          "body": "Thanks, Kamil. I ran the validator locally and all checks passed. I left two inline comments about checking the Agent Card advertisement and verifying that local schema references resolve. Could you address those before we merge?",
+          "createdAt": "2026-11-29T01:10:02Z",
+          "updatedAt": "2026-11-29T01:10:02Z",
+          "comments": []
+        }
+      ]
+    }
+  ]
 }
