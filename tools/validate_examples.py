@@ -16,7 +16,11 @@ Checks:
 * every Skill Interface example (examples/ and the end-to-end example of
   the draft) against the Skill Interface Schema, plus the v1.0 rules that
   the schema alone cannot express: inline schema digests, kind/skill_id
-  uniqueness, local-only references and the declared dialect;
+  uniqueness, the declared dialect, and that every $ref/$dynamicRef
+  resolves inside its own resolution.schema (root, subschema or bundled
+  "$id" resource);
+* the Agent Card extension advertisement of the draft example: its
+  skill_version and interface_digest pin match the described document;
 * the instances of the draft end-to-end example (arguments, output,
   supporting record) against the inline domain schemas, including the
   negative cases listed in the draft.
@@ -35,7 +39,8 @@ from pathlib import Path
 import rfc8785
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry
-from referencing.exceptions import NoSuchResource
+from referencing.exceptions import NoSuchResource, Unresolvable
+from referencing.jsonschema import DRAFT202012
 
 ROOT = Path(__file__).resolve().parent.parent
 DRAFT = ROOT / "draft-huang-ainetops-agent-schema-interfaces.md"
@@ -43,6 +48,11 @@ SCHEMA = ROOT / "schemas" / "skill-interface-v1.json"
 EXAMPLES = ROOT / "examples"
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
 DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+EXTENSION_URI = ("https://agentic-network-management.github.io/"
+                 "agent-schema-interfaces/extensions/schema-interface/v1")
+# Base URI for an inline schema without "$id"; only used to resolve its
+# own fragment references, never retrieved.
+LOCAL_BASE = "urn:x-validate:resolution-schema"
 
 FORMAT_CHECKER = FormatChecker()
 failures = []
@@ -105,33 +115,133 @@ def parsed_blocks():
     return out
 
 
-def walk(node):
-    yield node
-    if isinstance(node, dict):
-        for v in node.values():
-            yield from walk(v)
-    elif isinstance(node, list):
-        for v in node:
-            yield from walk(v)
+def iter_refs(resource, resolver):
+    """Yield (keyword, ref, resolver) for every $ref/$dynamicRef.
+
+    Only real subschemas are visited (property names, enum and const
+    values are not), and the resolver tracks the base URI changes
+    introduced by embedded "$id" resources.
+    """
+    contents = resource.contents
+    if isinstance(contents, dict):
+        for key in ("$ref", "$dynamicRef"):
+            if isinstance(contents.get(key), str):
+                yield key, contents[key], resolver
+    for sub in resource.subresources():
+        yield from iter_refs(sub, resolver.in_subresource(sub))
+
+
+def iter_dialects(resource):
+    contents = resource.contents
+    if isinstance(contents, dict) and isinstance(contents.get("$schema"), str):
+        yield contents["$schema"]
+    for sub in resource.subresources():
+        yield from iter_dialects(sub)
+
+
+def unresolved_refs(schema):
+    """Return the references of schema that do not resolve inside it.
+
+    The registry holds only schema and the resources embedded in it, and
+    retrieval is disabled, so a reference to anything else (another
+    document, the meta-schema, a missing pointer or anchor) fails.
+    """
+    root = DRAFT202012.create_resource(schema)
+    base = root.id() or LOCAL_BASE
+    registry = Registry(retrieve=no_retrieval).with_resource(base, root).crawl()
+    bad = []
+    for key, ref, resolver in iter_refs(root, registry.resolver(base_uri=base)):
+        try:
+            resolver.lookup(ref)
+        except Unresolvable:
+            bad.append(f"{key} {ref}")
+    return bad
 
 
 def check_local_refs(schema, label):
-    """Every $ref/$dynamicRef must stay inside resolution.schema."""
-    ids = {n["$id"].split("#")[0] for n in walk(schema)
-           if isinstance(n, dict) and isinstance(n.get("$id"), str)}
-    bad, dialects = [], set()
-    for n in walk(schema):
-        if not isinstance(n, dict):
-            continue
-        if isinstance(n.get("$schema"), str):
-            dialects.add(n["$schema"])
-        for key in ("$ref", "$dynamicRef"):
-            ref = n.get(key)
-            if isinstance(ref, str) and not ref.startswith("#") \
-                    and ref.split("#")[0] not in ids:
-                bad.append(ref)
-    check(not bad, f"{label}: no external reference {bad or ''}".rstrip())
+    """Every $ref/$dynamicRef must resolve inside resolution.schema."""
+    bad = unresolved_refs(schema)
+    check(not bad, f"{label}: every reference resolves locally {bad or ''}".rstrip())
+    dialects = set(iter_dialects(DRAFT202012.create_resource(schema)))
     check(dialects <= {DIALECT}, f"{label}: embedded resources use {DIALECT}")
+
+
+def check_ref_resolution_works():
+    """Self-test: the reference check accepts bundled resources and rejects
+    missing targets, so a regression cannot make it pass silently."""
+    bundled = {
+        "$schema": DIALECT,
+        "type": "object",
+        "properties": {
+            "a": {"$ref": "#/$defs/local"},
+            "b": {"$ref": "https://example.com/bundled/unit"},
+            "c": {"$ref": "https://example.com/bundled/unit#unit"},
+            "d": {"$ref": "https://example.com/bundled/unit#/enum"},
+            "$ref": {"const": {"$ref": "#/$defs/missing"}},
+        },
+        "$defs": {
+            "local": {"type": "string"},
+            "unit": {
+                "$schema": DIALECT,
+                "$id": "https://example.com/bundled/unit",
+                "$anchor": "unit",
+                "enum": ["percent", "bps"],
+                "items": {"$ref": "#/enum"},
+            },
+        },
+    }
+    check(not unresolved_refs(bundled),
+          "reference check: pointers, bundled $id and $anchor targets resolve")
+    for ref in ("#/$defs/missing", "#nope", "https://example.com/other.json",
+                "https://example.com/bundled/unit#/$defs/missing", DIALECT):
+        broken = copy.deepcopy(bundled)
+        broken["properties"]["a"]["$ref"] = ref
+        check(bool(unresolved_refs(broken)), f"reference check: {ref} is rejected")
+
+
+def check_advertisement(blocks, doc, interface_digest, label):
+    """The Agent Card extension must pin the skill to the described document."""
+    ads = [b for b in blocks if isinstance(b, dict) and b.get("uri") == EXTENSION_URI
+           and any(isinstance(s, dict) and s.get("skill_id") == doc["skill_id"]
+                   for s in b.get("params", {}).get("skills", []))]
+    if not check(len(ads) == 1, f"{label}: one Agent Card extension advertises "
+                                f"'{doc['skill_id']}'"):
+        return
+    check(not advertisement_errors(ads[0], doc, interface_digest),
+          f"{label}: Agent Card pin matches skill_version and interface_digest")
+    for e in advertisement_errors(ads[0], doc, interface_digest):
+        print(f"     {e}")
+
+    # Self-test: a wrong advertised pin must be caught.
+    for field, value in (("interface_digest", "sha256:" + "0" * 64),
+                         ("skill_version", "9.9")):
+        tampered = copy.deepcopy(ads[0])
+        for s in tampered["params"]["skills"]:
+            if s.get("skill_id") == doc["skill_id"]:
+                s[field] = value
+        check(bool(advertisement_errors(tampered, doc, interface_digest)),
+              f"{label}: Agent Card with a wrong {field} is rejected")
+
+
+def advertisement_errors(ad, doc, interface_digest):
+    params = ad.get("params", {})
+    skills = params.get("skills", [])
+    out = []
+    if params.get("interface_version") != doc["interface_version"]:
+        out.append(f"params.interface_version {params.get('interface_version')!r}")
+    ids = [s.get("skill_id") for s in skills]
+    if len(ids) != len(set(ids)):
+        out.append("more than one binding for a skill_id")
+    for s in skills:
+        if s.get("skill_id") != doc["skill_id"]:
+            continue
+        if s.get("skill_version") != doc["skill_version"]:
+            out.append(f"skill_version {s.get('skill_version')!r} != {doc['skill_version']!r}")
+        if not DIGEST_RE.match(str(s.get("interface_digest"))) \
+                or s["interface_digest"] != interface_digest \
+                or s["interface_digest"] != digest(doc):
+            out.append(f"interface_digest {s.get('interface_digest')!r}")
+    return out
 
 
 def check_schema_reference(ref, label):
@@ -181,6 +291,7 @@ def main():
     #    would silently turn "date-time" back into an annotation).
     check(bool(errors({"format": "date-time"}, "not-a-timestamp")),
           "format \"date-time\" is evaluated as an assertion")
+    check_ref_resolution_works()
 
     # 3. Schema Reference digest test vectors.
     for v in load(EXAMPLES / "schema-digest-test-vectors.json"):
@@ -214,6 +325,8 @@ def main():
     check_interface(doc, label, interface_schema)
     check(digest(doc) == wrapper["result"]["interface_digest"],
           f"{label}: interface_digest {wrapper['result']['interface_digest']}")
+    check_advertisement([b for _, b in blocks], doc,
+                        wrapper["result"]["interface_digest"], label)
 
     invocations = [b for _, b in blocks if isinstance(b, dict)
                    and b.get("skill") == doc["skill_id"] and "arguments" in b]
