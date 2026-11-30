@@ -918,34 +918,36 @@ above:
    arguments validates against input_schema.
 
 2. Status update: TASK_STATE_INPUT_REQUIRED
-   The agent requests one missing credential reference. No schema for this
-   status Message is defined by version 1.0.
+   The agent requests one missing credential reference. No schema
+   for this status Message is defined by version 1.0.
 
 3. Caller follow-up Message
-   The caller sends only the requested credential reference. The reply
-   augments the Task interaction; it does not replace the original input and
-   is not independently validated against input_schema.
+   The caller sends only the requested credential reference. The
+   reply augments the Task interaction; it does not replace the
+   original input and is not independently validated against
+   input_schema.
 
 4. Supporting-record Artifact update
    artifactId="record-1", name="observation-record"
-   The complete record validates against the advertised observation-record
-   schema.
+   The complete record validates against the advertised
+   observation-record schema.
 
 5. Incomplete primary result Artifact update
    artifactId="result-1", name="example_skill", lastChunk=false
-   This update lacks fields required in the final result. A2A governs its
-   delivery, and version 1.0 does not validate it independently against
-   output_schema.
+   This update lacks fields required in the final result. A2A
+   governs its delivery, and version 1.0 does not validate it
+   independently against output_schema.
 
 6. Complete primary result Artifact update
    artifactId="result-1", name="example_skill", lastChunk=true
-   This final update contains the complete primary result. It validates
-   against output_schema and may reference "record-1" as supporting
-   information. A client may instead retrieve this complete Artifact from the
-   Task using the A2A Get Task operation.
+   This final update contains the complete primary result. It
+   validates against output_schema and may reference "record-1" as
+   supporting information. A client may instead retrieve this
+   complete Artifact from the Task using the A2A Get Task operation.
 
 7. Status update: TASK_STATE_COMPLETED
-   The agent reports completion only after validating the complete result.
+   The agent reports completion only after validating the complete
+   result.
 ~~~
 
 If the receiving agent delegates work to another agent during this sequence,

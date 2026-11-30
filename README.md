@@ -7,7 +7,8 @@ for Network Management Agent Skills".
 
 * [Main Draft Source](https://github.com/agentic-network-management/agent-schema-interfaces/blob/main/draft-huang-ainetops-agent-schema-interfaces.md?plain=1)
 * [Datatracker](https://datatracker.ietf.org/doc/draft-huang-ainetops-agent-schema-interfaces/)
-* [Published Revision -00](https://datatracker.ietf.org/doc/html/draft-huang-ainetops-agent-schema-interfaces-00)
+* [Latest Published Revision](https://datatracker.ietf.org/doc/html/draft-huang-ainetops-agent-schema-interfaces)
+* [Changes from -00 to -01](https://author-tools.ietf.org/iddiff?url2=draft-huang-ainetops-agent-schema-interfaces-01)
 
 
 ## Contributing
