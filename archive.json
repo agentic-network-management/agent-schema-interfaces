@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-29T06:40:25.374207+00:00",
+  "timestamp": "2026-12-01T15:16:28.413715+00:00",
   "repo": "agentic-network-management/agent-schema-interfaces",
   "labels": [
     {
@@ -66,15 +66,15 @@
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
-      "body": "This adds a validation script and a CI workflow for the repo's machine-readable artifacts, as discussed with Scott by email.\n\nWhat tools/validate_examples.py checks\n\nschemas/skill-interface-v1.json is a valid JSON Schema 2020-12 document and matches the schema appendix of the draft\nformat: \"date-time\" is evaluated as an assertion (Section 6.4)\nthe JCS and digest test vectors in examples/schema-digest-test-vectors.json, plus a new interface digest vector in examples/interface-digest-test-vectors.json\nexamples/skill-interface-example.json and the describe_skill result in Appendix B: valid against the Skill Interface Schema, every inline schema is valid 2020-12 with no external reference and a matching digest, supporting record kinds are unique and differ from skill_id, and the Appendix B interface_digest (sha256:4dedea3f\u2026) recomputes correctly\nthe Appendix B invocation and completed task: the invocation carries the advertised skill_version and interface_digest, arguments, output and the supporting record are valid against their schemas, and supporting_record_refs resolve to returned records\nnegative cases from Appendix B: input without unit, an undeclared output result, a record without observed_at, and a non RFC 3339 observed_at are all rejected\n\nCI: .github/workflows/validate.yml runs the script on every push and pull request (pip install -r tools/requirements.txt, then python3 tools/validate_examples.py).\n\nRebased on 9be59ba; all checks pass locally. Happy to adjust the layout or naming to fit the repo.@\n",
+      "body": "This adds a validation script and a CI workflow for the repo's machine-readable artifacts, as discussed with Scott by email.\n\n**What `tools/validate_examples.py` checks**\n\n- `schemas/skill-interface-v1.json` is a valid JSON Schema 2020-12 document and matches the schema appendix of the draft\n- `format: \"date-time\"` is evaluated as an assertion (Section 6.4)\n- the JCS and digest test vectors in `examples/schema-digest-test-vectors.json`, plus a new interface digest vector in `examples/interface-digest-test-vectors.json`\n- `examples/skill-interface-example.json` and the `describe_skill` result in Appendix B: valid against the Skill Interface Schema, every inline schema is valid 2020-12 with a matching digest, every `$ref`/`$dynamicRef` resolves inside its own `resolution.schema` (root, subschema or bundled `$id` resource) with retrieval disabled, supporting record kinds are unique and differ from `skill_id`, and the Appendix B `interface_digest` (`sha256:4dedea3f\u2026`) recomputes correctly\n- the Appendix B Agent Card extension: `interface_version`, one binding per `skill_id`, and the advertised `skill_version`/`interface_digest` pin match the described document\n- the Appendix B invocation and completed task: the invocation carries the advertised `skill_version` and `interface_digest`, arguments, output and the supporting record are valid against their schemas, and `supporting_record_refs` resolve to returned records\n- negative cases from Appendix B: input without `unit`, an undeclared output `result`, a record without `observed_at`, and a non RFC 3339 `observed_at` are all rejected\n- self-tests for the reference check and the Agent Card pin check, so a regression in either cannot pass silently\n\n**CI:** `.github/workflows/validate.yml` runs the script on every push and pull request (`pip install -r tools/requirements.txt`, then `python3 tools/validate_examples.py`).\n\nRebased on 9be59ba; all checks pass locally. Happy to adjust the layout or naming to fit the repo.",
       "createdAt": "2026-11-26T08:15:27Z",
-      "updatedAt": "2026-11-29T01:10:02Z",
+      "updatedAt": "2026-11-29T21:56:58Z",
       "baseRepository": "agentic-network-management/agent-schema-interfaces",
       "baseRefName": "main",
       "baseRefOid": "9be59ba813617085b5164ad3d953c6bec4e48b10",
       "headRepository": "gokunguru/agent-schema-interfaces",
       "headRefName": "add-validation",
-      "headRefOid": "7689344b8593a61906b59fa931da82438c39ff83",
+      "headRefOid": "b867937b14c506ac0e0047d7d8827d6d28e8fdcb",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
@@ -133,6 +133,46 @@
           "createdAt": "2026-11-29T01:10:02Z",
           "updatedAt": "2026-11-29T01:10:02Z",
           "comments": []
+        },
+        {
+          "id": "PRR_kwDOVSbp7M8AAAABa-K2cw",
+          "commit": {
+            "abbreviatedOid": "b867937"
+          },
+          "author": "gokunguru",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-11-29T21:53:11Z",
+          "updatedAt": "2026-11-29T21:53:11Z",
+          "comments": [
+            {
+              "originalPosition": 118,
+              "body": "Done. $ref/$dynamicRef are now resolved with referencing against a registry containing only the inline schema and its bundled $id resources, with retrieval disabled. Missing pointers, unknown anchors, external documents and the meta-schema are rejected. A self-test covers both the accepted and rejected cases.",
+              "createdAt": "2026-11-29T21:53:11Z",
+              "updatedAt": "2026-11-29T21:53:11Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOVSbp7M8AAAABa-LENg",
+          "commit": {
+            "abbreviatedOid": "b867937"
+          },
+          "author": "gokunguru",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-11-29T21:53:41Z",
+          "updatedAt": "2026-11-29T21:53:41Z",
+          "comments": [
+            {
+              "originalPosition": 217,
+              "body": "Done. The validator now checks the schema-interface extension in Appendix B: interface_version, one binding per skill_id, and skill_version/interface_digest against the described document and the recomputed digest. A self-test confirms that a wrong digest or version is caught. Since the draft only shows the extension fragment, it can't yet check that skill_id matches an AgentSkill in a full card. Happy to add an example card if useful.",
+              "createdAt": "2026-11-29T21:53:41Z",
+              "updatedAt": "2026-11-29T21:53:41Z"
+            }
+          ]
         }
       ]
     }
