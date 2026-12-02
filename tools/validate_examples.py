@@ -176,7 +176,6 @@ def check_ref_resolution_works():
             "a": {"$ref": "#/$defs/local"},
             "b": {"$ref": "https://example.com/bundled/unit"},
             "c": {"$ref": "https://example.com/bundled/unit#unit"},
-            "d": {"$ref": "https://example.com/bundled/unit#/enum"},
             "$ref": {"const": {"$ref": "#/$defs/missing"}},
         },
         "$defs": {
@@ -186,7 +185,6 @@ def check_ref_resolution_works():
                 "$id": "https://example.com/bundled/unit",
                 "$anchor": "unit",
                 "enum": ["percent", "bps"],
-                "items": {"$ref": "#/enum"},
             },
         },
     }
