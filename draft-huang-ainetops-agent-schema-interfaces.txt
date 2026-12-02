@@ -5,11 +5,11 @@
 Network Working Group                                           S. Huang
 Internet-Draft                                                  D. Voyer
 Intended status: Standards Track                     Cisco Systems, Inc.
-Expires: 3 June 2027                                               F. Yu
+Expires: 5 June 2027                                               F. Yu
                                                            China Telecom
                                                                R. Schott
                                                         Deutsche Telekom
-                                                        30 November 2026
+                                                         2 December 2026
 
 
          Schema Interfaces for Network Management Agent Skills
@@ -56,7 +56,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 3 June 2027.
+   This Internet-Draft will expire on 5 June 2027.
 
 Copyright Notice
 
