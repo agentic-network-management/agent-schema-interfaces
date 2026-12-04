@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-01T15:16:28.413715+00:00",
+  "timestamp": "2026-12-04T00:36:30.601853+00:00",
   "repo": "agentic-network-management/agent-schema-interfaces",
   "labels": [
     {
@@ -61,24 +61,26 @@
       "id": "PR_kwDOVSbp7M8AAAABSDUEyw",
       "title": "Add validation script and CI for schemas, test vectors and examples",
       "url": "https://github.com/agentic-network-management/agent-schema-interfaces/pull/1",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "gokunguru",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "This adds a validation script and a CI workflow for the repo's machine-readable artifacts, as discussed with Scott by email.\n\n**What `tools/validate_examples.py` checks**\n\n- `schemas/skill-interface-v1.json` is a valid JSON Schema 2020-12 document and matches the schema appendix of the draft\n- `format: \"date-time\"` is evaluated as an assertion (Section 6.4)\n- the JCS and digest test vectors in `examples/schema-digest-test-vectors.json`, plus a new interface digest vector in `examples/interface-digest-test-vectors.json`\n- `examples/skill-interface-example.json` and the `describe_skill` result in Appendix B: valid against the Skill Interface Schema, every inline schema is valid 2020-12 with a matching digest, every `$ref`/`$dynamicRef` resolves inside its own `resolution.schema` (root, subschema or bundled `$id` resource) with retrieval disabled, supporting record kinds are unique and differ from `skill_id`, and the Appendix B `interface_digest` (`sha256:4dedea3f\u2026`) recomputes correctly\n- the Appendix B Agent Card extension: `interface_version`, one binding per `skill_id`, and the advertised `skill_version`/`interface_digest` pin match the described document\n- the Appendix B invocation and completed task: the invocation carries the advertised `skill_version` and `interface_digest`, arguments, output and the supporting record are valid against their schemas, and `supporting_record_refs` resolve to returned records\n- negative cases from Appendix B: input without `unit`, an undeclared output `result`, a record without `observed_at`, and a non RFC 3339 `observed_at` are all rejected\n- self-tests for the reference check and the Agent Card pin check, so a regression in either cannot pass silently\n\n**CI:** `.github/workflows/validate.yml` runs the script on every push and pull request (`pip install -r tools/requirements.txt`, then `python3 tools/validate_examples.py`).\n\nRebased on 9be59ba; all checks pass locally. Happy to adjust the layout or naming to fit the repo.",
       "createdAt": "2026-11-26T08:15:27Z",
-      "updatedAt": "2026-11-29T21:56:58Z",
+      "updatedAt": "2026-12-02T22:53:47Z",
       "baseRepository": "agentic-network-management/agent-schema-interfaces",
       "baseRefName": "main",
       "baseRefOid": "9be59ba813617085b5164ad3d953c6bec4e48b10",
       "headRepository": "gokunguru/agent-schema-interfaces",
       "headRefName": "add-validation",
-      "headRefOid": "b867937b14c506ac0e0047d7d8827d6d28e8fdcb",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "headRefOid": "7b1f091056e13778abd8166a43f388e743150726",
+      "closedAt": "2026-12-02T22:53:47Z",
+      "mergedAt": "2026-12-02T22:53:47Z",
+      "mergedBy": "scotthuang21",
+      "mergeCommit": {
+        "oid": "0c91d3c95dbd8be6631f8b65b0914bce255e61ce"
+      },
       "comments": [],
       "reviews": [
         {
@@ -173,6 +175,59 @@
               "updatedAt": "2026-11-29T21:53:41Z"
             }
           ]
+        },
+        {
+          "id": "PRR_kwDOVSbp7M8AAAABbe4CjA",
+          "commit": {
+            "abbreviatedOid": "b867937"
+          },
+          "author": "scotthuang21",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-01T20:14:40Z",
+          "updatedAt": "2026-12-01T20:14:41Z",
+          "comments": [
+            {
+              "originalPosition": 118,
+              "body": "Thanks, Kamil. The Agent Card checks look good, and the updated validator passes locally. One small follow-up: #/enum resolves to an array, not a schema. Could you remove the #/enum references from the positive fixture?",
+              "createdAt": "2026-12-01T20:14:40Z",
+              "updatedAt": "2026-12-01T20:14:41Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOVSbp7M8AAAABbpEdjw",
+          "commit": {
+            "abbreviatedOid": "7b1f091"
+          },
+          "author": "gokunguru",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-02T11:36:39Z",
+          "updatedAt": "2026-12-02T11:36:39Z",
+          "comments": [
+            {
+              "originalPosition": 118,
+              "body": "Good catch \u2014 removed both #/enum references from the positive bundled fixture in 7b1f091. Re-ran python3 tools/validate_examples.py locally (all checks passed). Ready for another look!",
+              "createdAt": "2026-12-02T11:36:39Z",
+              "updatedAt": "2026-12-02T11:36:39Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOVSbp7M8AAAABby8xYw",
+          "commit": {
+            "abbreviatedOid": "7b1f091"
+          },
+          "author": "scotthuang21",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-02T22:41:44Z",
+          "updatedAt": "2026-12-02T22:41:44Z",
+          "comments": []
         }
       ]
     }
