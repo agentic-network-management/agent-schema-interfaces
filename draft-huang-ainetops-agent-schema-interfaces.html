@@ -30,17 +30,17 @@ skill inputs, outputs, and supporting records.
 <!-- Generator version information:
   xml2rfc 3.35.0
     Python 3.14.10
-    ConfigArgParse 1.10.1
+    ConfigArgParse 1.10.2
     google-i18n-address 3.1.1
     intervaltree 3.2.1
     Jinja2 3.1.6
-    lxml 6.1.1
+    lxml 6.2.1
     natsort 8.4.0
-    platformdirs 4.14.7
+    platformdirs 4.14.9
     pycountry 24.6.1
-    PyYAML 6.0.3
-    requests 2.33.1
-    wcwidth 0.9.4
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
 -->
 <link href="draft-huang-ainetops-agent-schema-interfaces.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
@@ -1060,7 +1060,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Huang, et al.</td>
-<td class="center">Expires 5 June 2027</td>
+<td class="center">Expires 14 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1073,16 +1073,17 @@ svg {
 <dd class="internet-draft">draft-huang-ainetops-agent-schema-interfaces-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-02" class="published">2 December 2026</time>
+<time datetime="2026-12-11" class="published">11 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-05">5 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-14">14 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
-      <div class="author-name">S. Huang</div>
+      <div class="author-name">S. Huang, <span class="editor">Ed.</span>
+</div>
 <div class="org">Cisco Systems, Inc.</div>
 </div>
 <div class="author">
@@ -1142,7 +1143,7 @@ skill inputs, outputs, and supporting records.<a href="#section-abstract-2" clas
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 5 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 14 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1363,10 +1364,16 @@ skill inputs, outputs, and supporting records.<a href="#section-abstract-2" clas
             <p id="section-toc.1-1.18.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-non-normative-end-to-end-ex" class="internal xref">Non-Normative End-to-End Example</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19">
-            <p id="section-toc.1-1.19.1"><a href="#appendix-C" class="auto internal xref"></a><a href="#name-contributors" class="internal xref">Contributors</a></p>
+            <p id="section-toc.1-1.19.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-non-normative-vpn-path-chan" class="internal xref">Non-Normative VPN Path Change and Service Verification</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20">
-            <p id="section-toc.1-1.20.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-authors-addresses" class="internal xref">Authors' Addresses</a></p>
+            <p id="section-toc.1-1.20.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-contributors" class="internal xref">Contributors</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.21">
+            <p id="section-toc.1-1.21.1"><a href="#appendix-E" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.22">
+            <p id="section-toc.1-1.22.1"><a href="#appendix-F" class="auto internal xref"></a><a href="#name-authors-addresses" class="internal xref">Authors' Addresses</a></p>
 </li>
         </ul>
 </nav>
@@ -2024,8 +2031,11 @@ initial domain-skill invocation. If an A2A Task enters
 <code>TASK_STATE_INPUT_REQUIRED</code>, a caller's follow-up Message may contain only the
 information requested by the agent. Version 1.0 does not define a schema for
 such follow-up data, and the follow-up is not independently validated against
-<code>input_schema</code>. A deployment that requires schema-governed multi-turn input
-needs an additional profile or separately advertised skill for that exchange.
+<code>input_schema</code>. Such a follow-up does not by itself establish authorization
+for a state-changing operation. The runtime checks in
+<a href="#schema-validation-authorization" class="auto internal xref">Section 13.4</a> still apply. A deployment that requires
+schema-governed multi-turn input needs an additional profile or separately
+advertised skill for that exchange.
 The combined intermediate-exchange example in <a href="#domain-skill-invocation" class="auto internal xref">Section 10.4</a>
 illustrates an input-required request, the caller's partial reply, and the
 separate task identifiers used when another agent is invoked.<a href="#section-9.1-3" class="pilcrow">¶</a></p>
@@ -2046,7 +2056,11 @@ the primary A2A Artifact's single Data Part.<a href="#section-9.2-1" class="pilc
 not part of the skill output. Completion of a protocol task does not by itself
 establish that a requested downstream network operation completed
 successfully. The domain output schema defines how the skill reports the
-result of that operation.<a href="#section-9.2-2" class="pilcrow">¶</a></p>
+result of that operation. Where a workflow both changes network state and
+checks a service objective, the domain can report separately whether the
+change was observed in the network and whether the objective was met. A
+prediction or an execution acknowledgment does not establish the observed
+service outcome.<a href="#section-9.2-2" class="pilcrow">¶</a></p>
 <p id="section-9.2-3">Version 1.0 applies <code>output_schema</code> to the complete final <code>result</code>, after any
 streamed Artifact updates have been assembled. It does not apply independently
 to A2A status Messages, progress updates, or incomplete Artifact chunks.
@@ -2946,7 +2960,7 @@ interoperable sizes for implementations that claim conformance to that
 version.<a href="#section-13.3-2" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="schema-validation-and-authorization">
+<div id="schema-validation-authorization">
 <section id="section-13.4">
         <h3 id="name-schema-validation-and-autho">
 <a href="#section-13.4" class="section-number selfRef">13.4. </a><a href="#name-schema-validation-and-autho" class="section-name selfRef">Schema validation and authorization</a>
@@ -3663,35 +3677,122 @@ input, an output result outside the declared enumeration, or a record missing
 interface invalid and prevents delegation.<a href="#appendix-B-17" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="contributors">
+<div id="vpn-path-verification">
 <section id="appendix-C">
+      <h2 id="name-non-normative-vpn-path-chan">
+<a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-non-normative-vpn-path-chan" class="section-name selfRef">Non-Normative VPN Path Change and Service Verification</a>
+      </h2>
+<p id="appendix-C-1">An operator asks for a VPN's mean one-way latency to be below 20 ms in a
+specified direction and service class. A planning skill proposes moving
+the VPN from path A to path B. A digital twin estimates 18 ms for path B
+using a named topology snapshot. This is a prediction, not a measurement
+of the service after the change.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
+<p id="appendix-C-2">The operator approves revision 3 of the proposal. The caller then invokes
+a separately advertised execution skill with a complete input. Before
+modifying the network, the receiving agent checks, under current
+deployment policy, that approval covers the exact operation and its
+scope, and that the staged proposal is still current. The deployment can
+bind approval to a stable proposal identifier and immutable revision, or
+to a digest of the approved operation. The <code>interface_digest</code> identifies
+the skill contract, not the proposal or its approval. If the invocation
+requests revision 4, it can pass schema validation but still fail
+approval. The receiver rejects the invocation with
+<code>authorization_failed</code> as specified in <a href="#error-conditions" class="auto internal xref">Section 10.5</a> and
+<a href="#schema-validation-authorization" class="auto internal xref">Section 13.4</a> and makes no network change.<a href="#appendix-C-2" class="pilcrow">¶</a></p>
+<p id="appendix-C-3">A separate verification skill reports the observed installation outcome
+and the service verdict. Independent operational read-back can confirm
+that path B is installed; an execution acknowledgment alone cannot. The
+verification skill can publish supporting records for its read-back and
+latency observations and reference their <code>artifactId</code> values in its
+result, as described in <a href="#supporting-record-schemas" class="auto internal xref">Section 9.3</a>. Those references
+identify Artifacts in the verification Task. A prediction from the
+planning Task remains separate from the verification evidence.<a href="#appendix-C-3" class="pilcrow">¶</a></p>
+<p id="appendix-C-4">In this example's domain schema, a latency record identifies whether the
+outcome is predicted or observed and specifies the VPN, direction,
+service class, statistic, unit, source, and measurement interval. A
+passing observation covers only the measured scope and interval. If the
+verifier cannot establish that the observation window is after the
+effective change, accounting for clock uncertainty and any required
+settling interval, the service verdict is inconclusive.<a href="#appendix-C-4" class="pilcrow">¶</a></p>
+<p id="appendix-C-5">The following cases illustrate the expected behavior. Where a time is
+given, assume exact clocks, no settling delay, and the same VPN,
+direction, and service class. In the evidence cases, independent
+read-back confirms path B is installed at or before the time of
+verification.<a href="#appendix-C-5" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="appendix-C-6.1">
+          <p id="appendix-C-6.1.1">Approved revision 3; execution requests revision 4. The execution
+request is structurally valid. Expected: reject before any write.<a href="#appendix-C-6.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-6.2">
+          <p id="appendix-C-6.2.1">A delayed invocation requests revision 3 after the staged proposal
+was replaced by revision 4. In this deployment, the old approval
+no longer covers a current staged operation. Expected: reject before
+any write.<a href="#appendix-C-6.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-6.3">
+          <p id="appendix-C-6.3.1">The twin predicts 18 ms, but there is no qualifying live observation.
+Expected: installed; service verdict inconclusive.<a href="#appendix-C-6.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-6.4">
+          <p id="appendix-C-6.4.1">The change takes effect at 10:00:30 UTC. The observed mean from 10:00
+to 10:01 is 18 ms. Expected: installed; service verdict inconclusive
+because the window spans the change.<a href="#appendix-C-6.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-6.5">
+          <p id="appendix-C-6.5.1">For the same change, a qualifying 10:01–10:02 observation gives a mean
+of 26 ms. Expected: installed; objective not met.<a href="#appendix-C-6.5.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-6.6">
+          <p id="appendix-C-6.6.1">For the same change, a qualifying 10:01–10:02 observation gives a mean
+of 18 ms. Expected: installed; objective met for the measured scope
+and interval.<a href="#appendix-C-6.6.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="appendix-C-7">This example does not define a common approval format, a VPN schema, or
+new A2A protocol behavior. The deployment defines approval and freshness
+policy, and the domain defines the required evidence.<a href="#appendix-C-7" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="contributors">
+<section id="appendix-D">
       <h2 id="name-contributors">
 <a href="#name-contributors" class="section-name selfRef">Contributors</a>
       </h2>
-<p id="appendix-C-1">The following individuals made significant contributions to this document:<a href="#appendix-C-1" class="pilcrow">¶</a></p>
+<p id="appendix-D-1">The following individuals made significant contributions to this document:<a href="#appendix-D-1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="appendix-C-2.1">
-          <p id="appendix-C-2.1.1">Muthumayan Madhayyan, Cisco Systems, Inc., muthu@cisco.com<a href="#appendix-C-2.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="appendix-D-2.1">
+          <p id="appendix-D-2.1.1">Muthumayan Madhayyan, Cisco Systems, Inc., muthu@cisco.com<a href="#appendix-D-2.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-C-2.2">
-          <p id="appendix-C-2.2.1">David Chuck, Cisco Systems, Inc., dachuck@cisco.com<a href="#appendix-C-2.2.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="appendix-D-2.2">
+          <p id="appendix-D-2.2.1">David Chuck, Cisco Systems, Inc., dachuck@cisco.com<a href="#appendix-D-2.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-C-2.3">
-          <p id="appendix-C-2.3.1">Nirali Vasoya, Cisco Systems, Inc., nvasoya@cisco.com<a href="#appendix-C-2.3.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="appendix-D-2.3">
+          <p id="appendix-D-2.3.1">Nirali Vasoya, Cisco Systems, Inc., nvasoya@cisco.com<a href="#appendix-D-2.3.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-C-2.4">
-          <p id="appendix-C-2.4.1">Sun Qiong, China Telecom, sunqiong@chinatelecom.cn<a href="#appendix-C-2.4.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="appendix-D-2.4">
+          <p id="appendix-D-2.4.1">Sun Qiong, China Telecom, sunqiong@chinatelecom.cn<a href="#appendix-D-2.4.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 </section>
 </div>
+<div id="acknowledgments">
+<section id="appendix-E">
+      <h2 id="name-acknowledgments">
+<a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
+      </h2>
+<p id="appendix-E-1">The authors thank Kamil Mandi for contributing the validation script and
+continuous integration workflow that check the schemas, digest test
+vectors, and examples.<a href="#appendix-E-1" class="pilcrow">¶</a></p>
+</section>
+</div>
 <div id="authors-addresses">
-<section id="appendix-D">
+<section id="appendix-F">
       <h2 id="name-authors-addresses">
 <a href="#name-authors-addresses" class="section-name selfRef">Authors' Addresses</a>
       </h2>
 <address class="vcard">
-        <div dir="auto" class="left"><span class="fn nameRole">Scott Huang</span></div>
+        <div dir="auto" class="left"><span class="fn nameRole">Scott Huang (<span class="role">editor</span>)</span></div>
 <div dir="auto" class="left"><span class="org">Cisco Systems, Inc.</span></div>
 <div class="email">
 <span>Email:</span>
