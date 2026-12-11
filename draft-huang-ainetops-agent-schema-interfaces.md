@@ -22,6 +22,7 @@ venue:
 author:
   -
     fullname: "Scott Huang"
+    role: editor
     organization: "Cisco Systems, Inc."
     email: "scohuang@cisco.com"
   -
@@ -598,8 +599,11 @@ initial domain-skill invocation. If an A2A Task enters
 `TASK_STATE_INPUT_REQUIRED`, a caller's follow-up Message may contain only the
 information requested by the agent. Version 1.0 does not define a schema for
 such follow-up data, and the follow-up is not independently validated against
-`input_schema`. A deployment that requires schema-governed multi-turn input
-needs an additional profile or separately advertised skill for that exchange.
+`input_schema`. Such a follow-up does not by itself establish authorization
+for a state-changing operation. The runtime checks in
+{{schema-validation-authorization}} still apply. A deployment that requires
+schema-governed multi-turn input needs an additional profile or separately
+advertised skill for that exchange.
 The combined intermediate-exchange example in {{domain-skill-invocation}}
 illustrates an input-required request, the caller's partial reply, and the
 separate task identifiers used when another agent is invoked.
@@ -617,7 +621,11 @@ Protocol task status indicates whether protocol execution completed; it is
 not part of the skill output. Completion of a protocol task does not by itself
 establish that a requested downstream network operation completed
 successfully. The domain output schema defines how the skill reports the
-result of that operation.
+result of that operation. Where a workflow both changes network state and
+checks a service objective, the domain can report separately whether the
+change was observed in the network and whether the objective was met. A
+prediction or an execution acknowledgment does not establish the observed
+service outcome.
 
 Version 1.0 applies `output_schema` to the complete final `result`, after any
 streamed Artifact updates have been assembled. It does not apply independently
@@ -637,7 +645,7 @@ final result MAY reference it by its A2A `artifactId`. An early finding
 intended for independent machine consumption SHOULD be published as such a
 supporting record.
 
-## Supporting-record schemas
+## Supporting-record schemas {#supporting-record-schemas}
 
 A supporting record is a domain-specific observation or artifact used to
 derive, validate, reproduce, or audit a skill output. Each entry in
@@ -1381,7 +1389,7 @@ A future interface version MAY define minimum supported capacities or maximum
 interoperable sizes for implementations that claim conformance to that
 version.
 
-## Schema validation and authorization
+## Schema validation and authorization {#schema-validation-authorization}
 
 Schema validation establishes structural conformance, not caller authority,
 operational safety, truth, or permission to modify a network. The `authority`
@@ -1995,6 +2003,71 @@ input, an output result outside the declared enumeration, or a record missing
 `observed_at` fails domain-schema validation. A digest mismatch makes the
 interface invalid and prevents delegation.
 
+# Non-Normative VPN Path Change and Service Verification {#vpn-path-verification}
+
+An operator asks for a VPN's mean one-way latency to be below 20 ms in a
+specified direction and service class. A planning skill proposes moving
+the VPN from path A to path B. A digital twin estimates 18 ms for path B
+using a named topology snapshot. This is a prediction, not a measurement
+of the service after the change.
+
+The operator approves revision 3 of the proposal. The caller then invokes
+a separately advertised execution skill with a complete input. Before
+modifying the network, the receiving agent checks, under current
+deployment policy, that approval covers the exact operation and its
+scope, and that the staged proposal is still current. The deployment can
+bind approval to a stable proposal identifier and immutable revision, or
+to a digest of the approved operation. The `interface_digest` identifies
+the skill contract, not the proposal or its approval. If the invocation
+requests revision 4, it can pass schema validation but still fail
+approval. The receiver rejects the invocation with
+`authorization_failed` as specified in {{error-conditions}} and
+{{schema-validation-authorization}} and makes no network change.
+
+A separate verification skill reports the observed installation outcome
+and the service verdict. Independent operational read-back can confirm
+that path B is installed; an execution acknowledgment alone cannot. The
+verification skill can publish supporting records for its read-back and
+latency observations and reference their `artifactId` values in its
+result, as described in {{supporting-record-schemas}}. Those references
+identify Artifacts in the verification Task. A prediction from the
+planning Task remains separate from the verification evidence.
+
+In this example's domain schema, a latency record identifies whether the
+outcome is predicted or observed and specifies the VPN, direction,
+service class, statistic, unit, source, and measurement interval. A
+passing observation covers only the measured scope and interval. If the
+verifier cannot establish that the observation window is after the
+effective change, accounting for clock uncertainty and any required
+settling interval, the service verdict is inconclusive.
+
+The following cases illustrate the expected behavior. Where a time is
+given, assume exact clocks, no settling delay, and the same VPN,
+direction, and service class. In the evidence cases, independent
+read-back confirms path B is installed at or before the time of
+verification.
+
+- Approved revision 3; execution requests revision 4. The execution
+  request is structurally valid. Expected: reject before any write.
+- A delayed invocation requests revision 3 after the staged proposal
+  was replaced by revision 4. In this deployment, the old approval
+  no longer covers a current staged operation. Expected: reject before
+  any write.
+- The twin predicts 18 ms, but there is no qualifying live observation.
+  Expected: installed; service verdict inconclusive.
+- The change takes effect at 10:00:30 UTC. The observed mean from 10:00
+  to 10:01 is 18 ms. Expected: installed; service verdict inconclusive
+  because the window spans the change.
+- For the same change, a qualifying 10:01–10:02 observation gives a mean
+  of 26 ms. Expected: installed; objective not met.
+- For the same change, a qualifying 10:01–10:02 observation gives a mean
+  of 18 ms. Expected: installed; objective met for the measured scope
+  and interval.
+
+This example does not define a common approval format, a VPN schema, or
+new A2A protocol behavior. The deployment defines approval and freshness
+policy, and the domain defines the required evidence.
+
 # Contributors
 {:numbered="false"}
 
@@ -2004,3 +2077,10 @@ The following individuals made significant contributions to this document:
 - David Chuck, Cisco Systems, Inc., dachuck@cisco.com
 - Nirali Vasoya, Cisco Systems, Inc., nvasoya@cisco.com
 - Sun Qiong, China Telecom, sunqiong@chinatelecom.cn
+
+# Acknowledgments
+{:numbered="false"}
+
+The authors thank Kamil Mandi for contributing the validation script and
+continuous integration workflow that check the schemas, digest test
+vectors, and examples.
